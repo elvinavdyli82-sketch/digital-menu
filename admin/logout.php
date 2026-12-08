@@ -1,11 +1,14 @@
 <?php
-declare(strict_types=1);
-require_once __DIR__ . '/../config/functions.php';
-$_SESSION = [];
-if (ini_get('session.use_cookies')) {
-    $params = session_get_cookie_params();
-    setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+require_once __DIR__ . '/../config.php';
+send_no_store();
+
+// Logout is a POST with a CSRF token (the Logout button in the admin bar).
+if (!is_post()) {
+    redirect(is_admin_logged_in() ? 'dashboard.php' : 'login.php');
 }
-session_destroy();
-header('Location: login.php');
-exit;
+csrf_verify();
+
+$_SESSION = [];
+session_regenerate_id(true);
+flash_set('success', 'You have been signed out.');
+redirect('login.php');
